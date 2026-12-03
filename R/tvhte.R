@@ -154,6 +154,7 @@ tvhte <- function(Y, Y0, t0, J, X = NULL, init = NULL,
   }
   # Map each unit i -> name of its design entry
   t0_key <- as.character(t0)
+  cohort_rows <- split(seq_len(N), t0_key)
 
   # --- per-unit X %*% beta loadings, A %*% (X_i beta). A depends only on
   #     rho_Y so is the same across cohorts; we reuse the first design.
@@ -166,19 +167,30 @@ tvhte <- function(Y, Y0, t0, J, X = NULL, init = NULL,
     })
   }
 
+  cohort_residuals <- function(ds, rows, par, XB) {
+    mom <- .unit_moments(ds, 0, par$theta, par$prior)
+    residual <- t(Y[rows, , drop = FALSE]) - mom$mean -
+      tcrossprod(as.vector(par$theta$rho_Y * (ds$A %*% ds$r)), Y0[rows])
+    if (K > 0) residual <- residual - do.call(cbind, XB[rows])
+    list(residual = residual, chol = chol(mom$cov))
+  }
+
   # --- negative log-likelihood ---------------------------------------------
   nll <- function(p) {
     par <- unpack(p)
     ds_list <- build_ds(par$theta)
     XB <- .unit_Xbeta(ds_list, par$beta)
     ll <- 0
-    for (i in 1:N) {
-      mom <- .unit_moments(ds_list[[t0_key[i]]], Y0[i],
-                           par$theta, par$prior, Xi_beta = XB[[i]])
-      ll_i <- .dmvnorm_log(Y[i, ], mom$mean, mom$cov)
-      if (is.na(ll_i) || !is.finite(ll_i)) return(.Machine$double.xmax / 2)
-      ll <- ll + ll_i
+    for (key in names(cohort_rows)) {
+      rows <- cohort_rows[[key]]
+      z <- tryCatch(cohort_residuals(ds_list[[key]], rows, par, XB),
+                    error = function(e) NULL)
+      if (is.null(z)) return(.Machine$double.xmax / 2)
+      whitened <- backsolve(z$chol, z$residual, transpose = TRUE)
+      ll <- ll - length(rows) * (T * log(2*pi)/2 + sum(log(diag(z$chol)))) -
+        sum(whitened^2)/2
     }
+    if (!is.finite(ll)) return(.Machine$double.xmax / 2)
     -ll
   }
 
@@ -246,12 +258,14 @@ tvhte <- function(Y, Y0, t0, J, X = NULL, init = NULL,
   ))
 
   lambda_hat <- matrix(NA_real_, N, 2)
-  for (i in 1:N) {
-    ds_i <- ds_list[[t0_key[i]]]
-    mom <- .unit_moments(ds_i, Y0[i], par$theta, par$prior, Xi_beta = XB[[i]])
-    inv_S_Y <- solve(mom$cov)
-    lambda_hat[i, ] <- mu_lambda +
-      Sigma_lY_by_t0[[t0_key[i]]] %*% inv_S_Y %*% (Y[i, ] - mom$mean)
+  eps_hat <- matrix(NA_real_, N, J)
+  for (key in names(cohort_rows)) {
+    rows <- cohort_rows[[key]]
+    ds <- ds_list[[key]]
+    z <- cohort_residuals(ds, rows, par, XB)
+    solved <- backsolve(z$chol, backsolve(z$chol, z$residual, transpose = TRUE))
+    lambda_hat[rows, ] <- t(mu_lambda + Sigma_lY_by_t0[[key]] %*% solved)
+    if (J > 0) eps_hat[rows, ] <- t((t(ds$AMW) * par$theta$sigma_eps2) %*% solved)
   }
   colnames(lambda_hat) <- c("alpha", "delta0")
 
@@ -263,18 +277,6 @@ tvhte <- function(Y, Y0, t0, J, X = NULL, init = NULL,
   delta_path <- matrix(NA_real_, N, J + 1)
   delta_path[, 1] <- lambda_hat[, 2]   # E[delta_{i0} | data]
   if (J >= 1) {
-    # Cross-cov of eps_i (J x 1) with Y_i (T x 1): per cohort because AMW
-    # depends on the unit's cohort.
-    Sigma_epsY_by_t0 <- lapply(ds_list,
-      function(ds) t(ds$AMW) * par$theta$sigma_eps2)
-    eps_hat <- matrix(NA_real_, N, J)
-    for (i in 1:N) {
-      ds_i <- ds_list[[t0_key[i]]]
-      mom <- .unit_moments(ds_i, Y0[i], par$theta, par$prior, Xi_beta = XB[[i]])
-      inv_S_Y <- solve(mom$cov)
-      eps_hat[i, ] <- Sigma_epsY_by_t0[[t0_key[i]]] %*%
-        inv_S_Y %*% (Y[i, ] - mom$mean)
-    }
     # delta_{i,j} = rho_delta^j * delta_{i0} + sum_{k=1}^j rho_delta^{j-k} eps_{i,k}
     rho_d <- par$theta$rho_delta
     for (j in 1:J) {

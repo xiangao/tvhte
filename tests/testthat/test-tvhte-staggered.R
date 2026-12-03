@@ -11,6 +11,12 @@ test_that("staggered cohorts including Inf are handled", {
   expect_equal(fit$convergence, 0)
   expect_equal(length(fit$cohort_counts), 4)
   expect_true("Inf" %in% names(fit$cohort_counts))
+  unit_ll <- vapply(seq_len(N), function(i) {
+    ds <- .unit_design(ncol(sim$Y), cohorts[i], sim$J, fit$theta$rho_Y, fit$theta$rho_delta)
+    mom <- .unit_moments(ds, sim$Y0[i], fit$theta, fit$prior)
+    .dmvnorm_log(sim$Y[i, ], mom$mean, mom$cov)
+  }, numeric(1))
+  expect_equal(fit$loglik, sum(unit_ll), tolerance = 1e-9)
   expect_lt(abs(fit$theta$rho_Y     - 0.5), 0.20)
 })
 
