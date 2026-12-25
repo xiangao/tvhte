@@ -255,14 +255,12 @@ the <strong>indirect</strong> effect (through
 <span>       lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"firebrick"</span>, <span class="st">"steelblue"</span><span class="op">)</span>,</span>
 <span>       lwd <span class="op">=</span> <span class="fl">2</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="illustrative_files/figure-html/decomp-plot-1.png" class="r-plt" alt="" width="672"></p>
-<p>The total dynamic response (black) is the sum of the direct
-structural effect (red dashed — what the unit would experience holding
-the covariate path fixed) and the indirect adjustment effect (blue
-dotted — how much of the response is mediated by the covariate
-responding to past outcomes and treatment). In the BL 2026 minimum-wage
-example, the direct effect is the wage response holding firm input
-demand fixed; the indirect effect is the additional response that flows
-through firms re-optimising hours and employment composition.</p>
+<p>Take the minimum wage example in BL (2026). By how much would wages
+change if firms kept their demand for inputs fixed? This is the direct
+structural effect in red dashes. Firms can change hours and whom they
+employ in response to treatment and past outcomes. In blue dots we have
+the additional effect due to this adjustment of the covariates. Add the
+two and we get the total response in black.</p>
 </div>
 <div class="section level2">
 <h2 id="on-real-data">On real data<a class="anchor" aria-label="anchor" href="#on-real-data"></a>

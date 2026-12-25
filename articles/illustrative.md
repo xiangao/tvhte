@@ -212,14 +212,12 @@ legend("topleft", legend = c("Total", "Direct (delta)", "Indirect (X feedback)")
 
 ![](illustrative_files/figure-html/decomp-plot-1.png)
 
-The total dynamic response (black) is the sum of the direct structural
-effect (red dashed — what the unit would experience holding the
-covariate path fixed) and the indirect adjustment effect (blue dotted —
-how much of the response is mediated by the covariate responding to past
-outcomes and treatment). In the BL 2026 minimum-wage example, the direct
-effect is the wage response holding firm input demand fixed; the
-indirect effect is the additional response that flows through firms
-re-optimising hours and employment composition.
+Take the minimum wage example in BL (2026). By how much would wages
+change if firms kept their demand for inputs fixed? This is the direct
+structural effect in red dashes. Firms can change hours and whom they
+employ in response to treatment and past outcomes. In blue dots we have
+the additional effect due to this adjustment of the covariates. Add the
+two and we get the total response in black.
 
 ## On real data
 

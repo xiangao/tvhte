@@ -1,15 +1,15 @@
 # tvhte: Time-Varying Heterogeneous Treatment Effects in Event Studies
 
-Two-step semiparametric estimator for event studies with persistent
-outcomes and unit-level heterogeneous, dynamic treatment effects,
-following Botosaru and Liu (2025). Imposes an autoregressive structure
-on event-time effects to keep dimensionality manageable. First step:
-quasi-maximum-likelihood for common parameters under a Gaussian working
-assumption on the random coefficients. Second step: empirical Bayes
-(Tweedie / Gaussian conjugacy) for unit-specific treatment trajectories.
-A separate option implements the homogeneous feedback extension of
-Botosaru and Liu (2026), which decomposes dynamic responses into direct
-and indirect (covariate-adjustment) components.
+Suppose the outcome is persistent and the effect in a given year varies
+across people. I use the two-step semiparametric estimator of Botosaru
+and Liu (2025). We keep the number of parameters down by fitting an
+autoregression to the event-time effects. First we use a Gaussian
+working distribution for the random coefficients and estimate the common
+parameters by quasi-maximum likelihood. We then use empirical Bayes with
+Tweedie’s formula or Gaussian conjugacy to estimate the path for each
+person. With the homogeneous feedback option of Botosaru and Liu (2026)
+we can separate the direct effect from the adjustment through the
+covariates.
 
 ## See also
 
