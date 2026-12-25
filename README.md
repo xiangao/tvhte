@@ -7,10 +7,10 @@ studies, following Botosaru and Liu (2025, 2026).
 
 ## What this package does
 
-Standard event-study regressions with unit and time fixed effects leave little
-room for residual serial dependence. When outcomes are persistent, the
-event-time dummies can pick up persistence as well as the treatment effect.
-That can look like pre-trends or biased post-treatment effects.
+Suppose the outcome was unusually high last year. What would we expect this year? If the
+outcome is persistent we may expect a high value even after allowing for unit and time fixed
+effects. In an ordinary event study the event-time dummies can pick this up. We may see an
+apparent pre-trend or get biased estimates after treatment.
 
 `tvhte` implements Botosaru & Liu's two-step semiparametric estimator:
 

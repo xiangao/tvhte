@@ -41,10 +41,10 @@ sandwich SE that is robust to prior misspecification is on the roadmap.
 | `beta1`    |  0.5  | -0.0019 | 0.021  | 0.020   | 0.93     |
 | `beta2`    | -0.3  | -0.0019 | 0.021  | 0.020   | 0.95     |
 
-Clean: bias near zero, mean SE matches empirical SD to two decimals,
-coverage is at or slightly under nominal (0.93–0.95). The estimator and
-the naive Hessian-based SE both work as expected at N = 500 when the
-Gaussian working assumption holds.
+We set N = 500 and use the Gaussian distribution we assumed in fitting the model. We get
+very little bias. To two decimals the mean of the ordinary Hessian standard errors agrees
+with the standard deviation across samples. We get coverage of 0.93–0.95, at or just below
+the nominal level.
 
 ### DGPs 2–4 (N = 1500): not run
 
